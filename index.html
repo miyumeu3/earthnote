@@ -405,7 +405,7 @@ body {
 .rv-edit { padding: 4px 12px; border-radius: 20px; border: 1.5px solid var(--pink); font-size: 11px; color: var(--pink2); cursor: pointer; background: transparent; font-family: 'Zen Kaku Gothic New', sans-serif; }
 
 /* ─── CLAUDE PANEL ─── */
-.claude-panel { width: 320px; flex-shrink: 0; border-left: 1.5px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }
+.claude-panel { width: 320px; flex-shrink: 0; border-left: 1.5px solid var(--border); background: var(--surface); display: flex; flex-direction: column; overflow-y: auto; }
 .cp-header { padding: 14px 18px; border-bottom: 1.5px solid var(--border); background: var(--lav-bg); }
 .cp-title { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .cp-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; background: var(--lav); color: var(--ink); border-radius: 10px; }
@@ -1541,11 +1541,12 @@ body {
 
   <!-- CLAUDE PANEL -->
   <div class="claude-panel hidden" id="claudePanel">
-    <div class="cp-header">
+    <div class="cp-header" style="display:flex;align-items:center;justify-content:space-between;">
       <div class="cp-title">
         ✦ Claude AI 連携
         <span class="cp-badge">LIVE</span>
       </div>
+      <button onclick="toggleClaudePanel()" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--muted);padding:4px 8px;border-radius:6px;line-height:1;" title="閉じる">✕</button>
     </div>
     <div class="cp-tabs">
       <div class="cpt active" onclick="setCPTab('suggest', this)">スポット提案</div>
@@ -2855,11 +2856,20 @@ function toggleClaudePanel() {
   const btn = document.getElementById('claudeToggleBtn');
   panel.classList.toggle('hidden', !claudeOpen);
   btn.style.right = claudeOpen ? '320px' : '0';
+  btn.style.borderRadius = claudeOpen ? '10px 0 0 10px' : '10px 0 0 10px';
   btn.innerHTML = claudeOpen
     ? '<span style="font-size:14px;">✕</span><span class="ctb-label">閉じる</span>'
     : '<span style="font-size:14px;">✦</span><span class="ctb-label">AI</span>';
   if (claudeOpen && googleMap) setTimeout(() => google.maps.event.trigger(googleMap, "resize"), 320);
 }
+
+// ページロード時にパネルを閉じた状態に初期化
+window.addEventListener('DOMContentLoaded', () => {
+  const panel = document.getElementById('claudePanel');
+  const btn = document.getElementById('claudeToggleBtn');
+  if (panel) panel.classList.add('hidden');
+  if (btn) btn.style.right = '0';
+});
 
 function setView(v) {
   document.querySelectorAll('.hn-btn').forEach(b => b.classList.remove('active'));
@@ -3431,10 +3441,15 @@ async function callClaude(prompt) {
     })
   });
   if (!res.ok) {
-    let errMsg = 'API error';
-    try { const err = await res.json(); errMsg = err.error?.message || errMsg; } catch(e) {}
+    let errMsg = 'API error (status ' + res.status + ')';
+    try {
+      const err = await res.json();
+      errMsg = err.error?.message || errMsg;
+      console.error('API response error:', err);
+    } catch(e) {}
     if (res.status === 401) errMsg = 'APIキーが無効です。設定画面で確認してください';
-    if (res.status === 403) errMsg = 'アクセスが拒否されました（CORS）。Vercelにデプロイ後お試しください';
+    if (res.status === 403) errMsg = 'CORS エラー。Vercelプロキシの設定を確認してください';
+    if (res.status === 404) errMsg = 'モデルが見つかりません。しばらくお待ちください';
     throw new Error(errMsg);
   }
   const data = await res.json();
