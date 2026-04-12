@@ -405,7 +405,7 @@ body {
 .rv-edit { padding: 4px 12px; border-radius: 20px; border: 1.5px solid var(--pink); font-size: 11px; color: var(--pink2); cursor: pointer; background: transparent; font-family: 'Zen Kaku Gothic New', sans-serif; }
 
 /* ─── CLAUDE PANEL ─── */
-.claude-panel { width: 360px; flex-shrink: 0; border-left: 1.5px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }
+.claude-panel { width: 320px; flex-shrink: 0; border-left: 1.5px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }
 .cp-header { padding: 14px 18px; border-bottom: 1.5px solid var(--border); background: var(--lav-bg); }
 .cp-title { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .cp-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; background: var(--lav); color: var(--ink); border-radius: 10px; }
@@ -872,7 +872,7 @@ body {
 .add-trip-sub { font-size:11px; color:var(--muted); }
 
 /* ─── CLAUDE PANEL TOGGLE ─── */
-.claude-toggle-btn { position:fixed; right:0; top:50%; transform:translateY(-50%); background:var(--lav2); color:#fff; border:none; border-radius:10px 0 0 10px; padding:14px 7px; cursor:pointer; font-size:11px; font-weight:700; font-family:'Zen Kaku Gothic New',sans-serif; z-index:200; transition:all 0.18s; display:flex; flex-direction:column; align-items:center; gap:4px; }
+.claude-toggle-btn { position:fixed; right:0; top:50%; transform:translateY(-50%); background:var(--lav2); color:#fff; border:none; border-radius:10px 0 0 10px; padding:14px 7px; cursor:pointer; font-size:11px; font-weight:700; font-family:'Zen Kaku Gothic New',sans-serif; z-index:200; transition:right 0.3s ease; display:flex; flex-direction:column; align-items:center; gap:4px; }
 .claude-toggle-btn:hover { background:var(--lav); color:var(--ink); }
 .ctb-label { writing-mode:vertical-rl; letter-spacing:0.06em; }
 .claude-panel { transition:width 0.3s ease, opacity 0.3s ease; }
@@ -2854,7 +2854,7 @@ function toggleClaudePanel() {
   const panel = document.getElementById('claudePanel');
   const btn = document.getElementById('claudeToggleBtn');
   panel.classList.toggle('hidden', !claudeOpen);
-  btn.style.right = claudeOpen ? '360px' : '0';
+  btn.style.right = claudeOpen ? '320px' : '0';
   btn.innerHTML = claudeOpen
     ? '<span style="font-size:14px;">✕</span><span class="ctb-label">閉じる</span>'
     : '<span style="font-size:14px;">✦</span><span class="ctb-label">AI</span>';
@@ -3479,7 +3479,9 @@ async function runSuggest() {
         <div class="rc-spots">${html}</div>
       </div>`;
   } catch(e) {
-    document.getElementById('suggestResult').innerHTML = '<div class="cp-hint">エラーが発生しました。もう一度お試しください。</div>';
+    const msg = e.message || 'エラーが発生しました';
+    document.getElementById('suggestResult').innerHTML = '<div class="cp-hint">⚠️ ' + msg + '</div>';
+    console.error('runSuggest error:', e);
   }
   const btn = document.getElementById('suggestBtn');
   btn.disabled = false;
@@ -3514,7 +3516,9 @@ async function runNiche() {
         <div class="rc-spots">${html}</div>
       </div>`;
   } catch(e) {
-    document.getElementById('nicheResult').innerHTML = '<div class="cp-hint">エラーが発生しました。もう一度お試しください。</div>';
+    const msg = e.message || 'エラーが発生しました';
+    document.getElementById('nicheResult').innerHTML = '<div class="cp-hint">⚠️ ' + msg + '</div>';
+    console.error('runNiche error:', e);
   }
   const btn = document.getElementById('nicheBtn');
   btn.disabled = false;
