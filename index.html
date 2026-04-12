@@ -3381,30 +3381,27 @@ async function testClaudeKey() {
 
   showToast('接続確認中…');
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const endpoint = window.location.hostname === 'localhost' || window.location.protocol === 'file:'
+      ? 'https://api.anthropic.com/v1/messages'
+      : '/api/claude';
+    const headers = { 'Content-Type': 'application/json', 'x-api-key': key };
+    if (endpoint.includes('anthropic.com')) {
+      headers['anthropic-version'] = '2023-06-01';
+      headers['anthropic-dangerous-allow-browser'] = 'true';
+    }
+    const res = await fetch(endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': key,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-allow-browser': 'true'
-      },
+      headers,
       body: JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:10, messages:[{role:'user',content:'hi'}] })
     });
     if (res.ok) {
       showToast('✅ Claude APIに接続できました！');
     } else {
       const d = await res.json().catch(() => ({}));
-      const msg = d.error?.message || ('HTTPエラー ' + res.status);
-      showToast('❌ ' + msg);
-      console.error('Claude API error:', d);
+      showToast('❌ ' + (d.error?.message || 'HTTPエラー ' + res.status));
     }
   } catch(e) {
-    if (e.message.includes('Failed to fetch') || e.message.includes('NetworkError')) {
-      showToast('❌ CORSエラー: Vercelにデプロイ後に使用できます');
-    } else {
-      showToast('❌ ' + e.message);
-    }
+    showToast('❌ ' + e.message);
     console.error('testClaudeKey error:', e);
   }
 }
@@ -3415,14 +3412,18 @@ async function callClaude(prompt) {
     showToast('⚠️ 設定画面でClaude APIキーを入力してください');
     throw new Error('No API key');
   }
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  // Vercel上ではプロキシ経由、ローカルでは直接
+  const endpoint = window.location.hostname === 'localhost' || window.location.protocol === 'file:'
+    ? 'https://api.anthropic.com/v1/messages'
+    : '/api/claude';
+  const headers = { 'Content-Type': 'application/json', 'x-api-key': key };
+  if (endpoint.includes('anthropic.com')) {
+    headers['anthropic-version'] = '2023-06-01';
+    headers['anthropic-dangerous-allow-browser'] = 'true';
+  }
+  const res = await fetch(endpoint, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-allow-browser': 'true'
-    },
+    headers,
     body: JSON.stringify({
       model: 'claude-sonnet-4-5-20251001',
       max_tokens: 1000,
